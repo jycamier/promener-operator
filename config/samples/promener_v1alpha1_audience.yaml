@@ -1,0 +1,11 @@
+apiVersion: promener.camier.family/v1alpha1
+kind: Audience
+metadata:
+  labels:
+    app.kubernetes.io/name: promener-operator
+    app.kubernetes.io/managed-by: kustomize
+  name: admin
+spec:
+  name: admin
+  title: "Admin API Documentation"
+  watchInterval: "5m"

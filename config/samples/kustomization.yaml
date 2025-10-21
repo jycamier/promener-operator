@@ -1,0 +1,5 @@
+## Append samples of your project ##
+resources:
+- promener_v1alpha1_documentation.yaml
+- promener_v1alpha1_audience.yaml
+# +kubebuilder:scaffold:manifestskustomizesamples

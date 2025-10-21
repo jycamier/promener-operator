@@ -1,0 +1,19 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: billing-admin
+  namespace: default
+  labels:
+    promener.camier.family/enabled: "true"
+  annotations:
+    promener.camier.family/audience: "admin"
+    promener.camier.family/route: "/docs/metrics"
+    # Optional: explicitly specify port (overrides service.spec.ports[0].port)
+    # promener.camier.family/port: "8080"
+spec:
+  selector:
+    app: billing
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 8080

@@ -1,0 +1,156 @@
+version: 2
+
+project_name: promener-operator
+
+before:
+  hooks:
+    - go mod tidy
+    - make manifests generate
+
+builds:
+  - id: promener-operator
+    main: ./cmd/main.go
+    binary: manager
+    env:
+      - CGO_ENABLED=0
+    goos:
+      - linux
+      - darwin
+      - windows
+    goarch:
+      - amd64
+      - arm64
+    ldflags:
+      - -s -w
+      - -X main.version={{.Version}}
+      - -X main.commit={{.Commit}}
+      - -X main.date={{.Date}}
+    flags:
+      - -trimpath
+
+archives:
+  - id: promener-operator
+    format: tar.gz
+    name_template: >-
+      {{ .ProjectName }}_
+      {{- .Version }}_
+      {{- title .Os }}_
+      {{- if eq .Arch "amd64" }}x86_64
+      {{- else if eq .Arch "386" }}i386
+      {{- else }}{{ .Arch }}{{ end }}
+    format_overrides:
+      - goos: windows
+        format: zip
+    files:
+      - LICENSE
+      - README.md
+      - CHANGELOG.md
+
+dockers:
+  - id: promener-operator-amd64
+    use: buildx
+    goos: linux
+    goarch: amd64
+    image_templates:
+      - "ghcr.io/jycamier/promener-operator:{{ .Version }}-amd64"
+      - "ghcr.io/jycamier/promener-operator:latest-amd64"
+    build_flag_templates:
+      - "--platform=linux/amd64"
+      - "--label=org.opencontainers.image.created={{.Date}}"
+      - "--label=org.opencontainers.image.title={{.ProjectName}}"
+      - "--label=org.opencontainers.image.revision={{.FullCommit}}"
+      - "--label=org.opencontainers.image.version={{.Version}}"
+      - "--label=org.opencontainers.image.source={{.GitURL}}"
+    dockerfile: Dockerfile
+
+  - id: promener-operator-arm64
+    use: buildx
+    goos: linux
+    goarch: arm64
+    image_templates:
+      - "ghcr.io/jycamier/promener-operator:{{ .Version }}-arm64"
+      - "ghcr.io/jycamier/promener-operator:latest-arm64"
+    build_flag_templates:
+      - "--platform=linux/arm64"
+      - "--label=org.opencontainers.image.created={{.Date}}"
+      - "--label=org.opencontainers.image.title={{.ProjectName}}"
+      - "--label=org.opencontainers.image.revision={{.FullCommit}}"
+      - "--label=org.opencontainers.image.version={{.Version}}"
+      - "--label=org.opencontainers.image.source={{.GitURL}}"
+    dockerfile: Dockerfile
+
+docker_manifests:
+  - name_template: "ghcr.io/jycamier/promener-operator:{{ .Version }}"
+    image_templates:
+      - "ghcr.io/jycamier/promener-operator:{{ .Version }}-amd64"
+      - "ghcr.io/jycamier/promener-operator:{{ .Version }}-arm64"
+
+  - name_template: "ghcr.io/jycamier/promener-operator:latest"
+    image_templates:
+      - "ghcr.io/jycamier/promener-operator:latest-amd64"
+      - "ghcr.io/jycamier/promener-operator:latest-arm64"
+
+checksum:
+  name_template: 'checksums.txt'
+
+snapshot:
+  version_template: "{{ incpatch .Version }}-next"
+
+changelog:
+  sort: asc
+  use: github
+  filters:
+    exclude:
+      - '^docs:'
+      - '^test:'
+      - '^chore:'
+      - '^ci:'
+  groups:
+    - title: Features
+      regexp: '^.*?feat(\([[:word:]]+\))??!?:.+$'
+      order: 0
+    - title: 'Bug fixes'
+      regexp: '^.*?fix(\([[:word:]]+\))??!?:.+$'
+      order: 1
+    - title: 'Performance improvements'
+      regexp: '^.*?perf(\([[:word:]]+\))??!?:.+$'
+      order: 2
+    - title: Others
+      order: 999
+
+release:
+  github:
+    owner: jycamier
+    name: promener-operator
+  draft: false
+  prerelease: auto
+  mode: append
+  header: |
+    ## Promener Operator {{ .Tag }}
+
+    {{ .Date }}
+
+    This release includes the following changes:
+  footer: |
+    ## Docker Images
+
+    Multi-arch images are available at:
+    - `ghcr.io/jycamier/promener-operator:{{ .Tag }}`
+    - `ghcr.io/jycamier/promener-operator:latest`
+
+    Supported architectures: `amd64`, `arm64`
+
+    ## Installation
+
+    ### Using Helm
+    ```bash
+    helm repo add promener https://jycamier.github.io/promener-operator
+    helm install promener-operator promener/promener-operator --version {{ .Tag }}
+    ```
+  extra_files:
+    - glob: config/crd/bases/*.yaml
+    - glob: config/rbac/*.yaml
+    - glob: config/samples/*.yaml
+
+announce:
+  skip: false

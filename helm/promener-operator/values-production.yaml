@@ -1,0 +1,50 @@
+# Production values for promener-operator
+# This overrides the default values for a production environment
+
+replicaCount: 2
+
+image:
+  repository: ghcr.io/jycamier/promener-operator
+  pullPolicy: IfNotPresent
+  tag: "latest"
+
+promener:
+  image:
+    repository: ghcr.io/jycamier/promener/promener
+    tag: "latest"
+
+resources:
+  limits:
+    cpu: 1000m
+    memory: 512Mi
+  requests:
+    cpu: 100m
+    memory: 128Mi
+
+leaderElection:
+  enabled: true
+
+metrics:
+  enabled: true
+  secure: true
+  port: 8443
+
+# Production affinity to spread pods across nodes
+affinity:
+  podAntiAffinity:
+    preferredDuringSchedulingIgnoredDuringExecution:
+    - weight: 100
+      podAffinityTerm:
+        labelSelector:
+          matchExpressions:
+          - key: app.kubernetes.io/name
+            operator: In
+            values:
+            - promener-operator
+        topologyKey: kubernetes.io/hostname
+
+# Production tolerations
+tolerations:
+- key: "node-role.kubernetes.io/control-plane"
+  operator: "Exists"
+  effect: "NoSchedule"

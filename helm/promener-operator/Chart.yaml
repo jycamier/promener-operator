@@ -1,0 +1,14 @@
+apiVersion: v2
+name: promener-operator
+description: A Kubernetes operator for managing Promener documentation aggregation
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
+home: https://github.com/jycamier/promener-operator
+maintainers:
+  - name: Jean-Yves Camier
+keywords:
+  - operator
+  - documentation
+  - promener
+  - kubernetes
