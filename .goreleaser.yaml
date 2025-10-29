@@ -46,49 +46,32 @@ archives:
       - README.md
       - CHANGELOG.md
 
-dockers:
-  - id: promener-operator-amd64
-    use: buildx
-    goos: linux
-    goarch: amd64
-    image_templates:
-      - "ghcr.io/jycamier/promener-operator:{{ .Version }}-amd64"
-      - "ghcr.io/jycamier/promener-operator:latest-amd64"
-    build_flag_templates:
-      - "--platform=linux/amd64"
-      - "--label=org.opencontainers.image.created={{.Date}}"
-      - "--label=org.opencontainers.image.title={{.ProjectName}}"
-      - "--label=org.opencontainers.image.revision={{.FullCommit}}"
-      - "--label=org.opencontainers.image.version={{.Version}}"
-      - "--label=org.opencontainers.image.source={{.GitURL}}"
-    dockerfile: Dockerfile
-
-  - id: promener-operator-arm64
-    use: buildx
-    goos: linux
-    goarch: arm64
-    image_templates:
-      - "ghcr.io/jycamier/promener-operator:{{ .Version }}-arm64"
-      - "ghcr.io/jycamier/promener-operator:latest-arm64"
-    build_flag_templates:
-      - "--platform=linux/arm64"
-      - "--label=org.opencontainers.image.created={{.Date}}"
-      - "--label=org.opencontainers.image.title={{.ProjectName}}"
-      - "--label=org.opencontainers.image.revision={{.FullCommit}}"
-      - "--label=org.opencontainers.image.version={{.Version}}"
-      - "--label=org.opencontainers.image.source={{.GitURL}}"
-    dockerfile: Dockerfile
-
-docker_manifests:
-  - name_template: "ghcr.io/jycamier/promener-operator:{{ .Version }}"
-    image_templates:
-      - "ghcr.io/jycamier/promener-operator:{{ .Version }}-amd64"
-      - "ghcr.io/jycamier/promener-operator:{{ .Version }}-arm64"
-
-  - name_template: "ghcr.io/jycamier/promener-operator:latest"
-    image_templates:
-      - "ghcr.io/jycamier/promener-operator:latest-amd64"
-      - "ghcr.io/jycamier/promener-operator:latest-arm64"
+kos:
+  - id: promener-operator
+    repository: ghcr.io/jycamier/promener-operator
+    tags:
+      - '{{.Version}}'
+      - latest
+    bare: true
+    preserve_import_paths: false
+    platforms:
+      - linux/amd64
+      - linux/arm64
+    labels:
+      org.opencontainers.image.created: '{{.Date}}'
+      org.opencontainers.image.title: '{{.ProjectName}}'
+      org.opencontainers.image.revision: '{{.FullCommit}}'
+      org.opencontainers.image.version: '{{.Version}}'
+      org.opencontainers.image.source: '{{.GitURL}}'
+      org.opencontainers.image.description: 'Kubernetes operator for managing Promener documentation aggregation'
+      org.opencontainers.image.licenses: 'Apache-2.0'
+    ldflags:
+      - -s -w
+      - -X main.version={{.Version}}
+      - -X main.commit={{.Commit}}
+      - -X main.date={{.Date}}
+    main: ./cmd/main.go
+    base_image: gcr.io/distroless/static:nonroot
 
 checksum:
   name_template: 'checksums.txt'
